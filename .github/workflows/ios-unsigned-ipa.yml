@@ -1,0 +1,67 @@
+name: iOS unsigned IPA
+
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - zex-admin-ios-unsigned-build
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-unsigned-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore app icon from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git fetch origin main; then
+            git checkout FETCH_HEAD -- ios/ZexAdminAntiTheft/Assets.xcassets/AppIcon.appiconset || true
+          fi
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned app
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/ZexAdminAntiTheft.xcodeproj \
+            -target ZexAdminAntiTheft \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)"
+          test -n "$APP_PATH"
+          rm -rf Payload ZexAdminAntiTheft-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry ZexAdminAntiTheft-unsigned.ipa Payload
+          ls -lh ZexAdminAntiTheft-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZexAdminAntiTheft-unsigned-ipa
+          path: ZexAdminAntiTheft-unsigned.ipa
+          if-no-files-found: error
