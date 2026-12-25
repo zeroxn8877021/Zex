@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zex Admin</string>
+    <string name="admin_label">Zex Admin anti-theft</string>
+    <string name="admin_description">Owner anti-theft protection: lock, locate, ring, wrong-PIN photo and SIM-change alerts for this phone.</string>
+</resources>
