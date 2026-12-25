@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements notes (intentionally empty for a normal free/paid-signed build):
+  - Push (aps-environment): add ONLY after enabling Push Notifications capability
+    in Xcode with a paid Developer account + APNs key on the server. That is the
+    real route for instant background ring/message/locate; this source polls
+    in the foreground instead.
+  - Critical alerts (com.apple.developer.usernotifications.critical-alerts):
+    needs Apple's special approval; do NOT add it casually, App Store will reject.
+  - There is NO entitlement that gives a normal App Store app device-admin
+    lock / wipe / uninstall-block / power-off-block. Those exist only via
+    Find My (Apple) or MDM on supervised devices.
+-->
+<plist version="1.0">
+<dict/>
+</plist>
